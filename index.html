@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR 코드 생성기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f4f6;
+        }
+        #qrcode-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #qrcode-container img {
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            background: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 w-full max-w-md flex flex-col gap-5">
+        <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-900">안녕안녕안녕</h1>
+
+        <div class="flex flex-col gap-1">
+            <label for="text-input" class="text-sm font-medium text-gray-700">텍스트 또는 URL 입력</label>
+            <input type="text" id="text-input" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" placeholder="https://example.com">
+            <p id="error-message" class="hidden text-red-500 text-sm mt-1">내용을 입력해 주세요.</p>
+        </div>
+
+        <button id="generate-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition duration-200">
+            QR 코드 생성
+        </button>
+
+        <div id="qrcode-wrapper" class="min-h-[220px] flex items-center justify-center border-2 border-dashed border-gray-200 rounded-xl bg-gray-50 p-4 transition-all">
+            <p id="placeholder-text" class="text-gray-400 text-center">생성 버튼을 누르면<br>QR 코드가 표시됩니다.</p>
+            <div id="qrcode-container"></div>
+        </div>
+
+        <button id="download-btn" class="hidden w-full bg-gray-800 hover:bg-gray-900 text-white font-semibold py-3 px-4 rounded-xl transition duration-200 flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            이미지 다운로드
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const textInput = document.getElementById('text-input');
+            const generateBtn = document.getElementById('generate-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const qrcodeContainer = document.getElementById('qrcode-container');
+            const placeholderText = document.getElementById('placeholder-text');
+            const errorMessage = document.getElementById('error-message');
+
+            let qrcode = null;
+
+            function generateQR() {
+                const text = textInput.value.trim();
+
+                // 입력값 검증
+                if (!text) {
+                    errorMessage.classList.remove('hidden');
+                    textInput.classList.add('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+                    return;
+                }
+
+                // 에러 메시지 초기화
+                errorMessage.classList.add('hidden');
+                textInput.classList.remove('border-red-500', 'focus:border-red-500', 'focus:ring-red-500');
+
+                // 이전 QR 코드 삭제
+                qrcodeContainer.innerHTML = '';
+                placeholderText.style.display = 'none';
+
+                // 새 QR 코드 생성
+                qrcode = new QRCode(qrcodeContainer, {
+                    text: text,
+                    width: 200,
+                    height: 200,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+
+                // 다운로드 버튼 표시 (생성 렌더링 시간을 위해 약간의 지연 적용)
+                setTimeout(() => {
+                    downloadBtn.classList.remove('hidden');
+                }, 100);
+            }
+
+            function downloadQR() {
+                const img = qrcodeContainer.querySelector('img');
+                const canvas = qrcodeContainer.querySelector('canvas');
+                let url = '';
+
+                // 이미지 또는 캔버스에서 데이터 URL 추출
+                if (img && img.getAttribute('src')) {
+                    url = img.getAttribute('src');
+                } else if (canvas) {
+                    url = canvas.toDataURL("image/png");
+                }
+
+                // 다운로드 실행
+                if (url) {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'qrcode.png';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            }
+
+            // 이벤트 리스너 등록
+            generateBtn.addEventListener('click', generateQR);
+            
+            // Enter 키 입력 시 생성
+            textInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    generateQR();
+                }
+            });
+
+            downloadBtn.addEventListener('click', downloadQR);
+        });
+    </script>
+</body>
+</html>
